@@ -1,3 +1,4 @@
+import React from 'react';
 import { 
   BarChart, 
   Bar, 
@@ -53,6 +54,23 @@ const riskColors: Record<string, string> = {
 export function RiskChart({ categories, analysis, showNasaData = false }: RiskChartProps) {
   const { t } = useLanguage();
 
+  // Debug: Gelen verileri kontrol et
+  console.log('🔍 RiskChart - Gelen veriler:', { 
+    categories, 
+    analysis, 
+    categoriesLength: categories?.length,
+    analysisCategories: analysis?.categories?.length,
+    analysisCategoriesData: analysis?.categories
+  });
+  
+  // Debug: analysis prop değişikliklerini takip et
+  React.useEffect(() => {
+    console.log('🔄 RiskChart - Analysis prop değişti:', analysis);
+    if (analysis?.categories) {
+      console.log('📊 RiskChart - Categories güncellendi:', analysis.categories);
+    }
+  }, [analysis]);
+
   // Grafiğin her zaman görünmesi için, kategoriler boşsa 5 kategoriyi 0 değerle göster
   const defaultNames: RiskCategory['name'][] = [
     'veryHot',
@@ -63,9 +81,15 @@ export function RiskChart({ categories, analysis, showNasaData = false }: RiskCh
   ];
 
   // Her zaman 5 kategoriyi göster; mevcut sonuçlarda olanların değerlerini kullan
+  // Önce analysis.categories'i kontrol et, sonra categories prop'unu kullan
+  const sourceCategories = analysis?.categories || categories;
+  console.log('🔍 RiskChart - sourceCategories:', sourceCategories);
+  
   const baseData = defaultNames.map(name => {
-    const found = categories.find(c => c.name === name);
-    return { key: name, probability: found ? found.probability : 0 };
+    const found = sourceCategories.find(c => c.name === name);
+    const probability = found ? found.probability : 0;
+    console.log(`🔍 RiskChart - ${name}: ${probability}% (found: ${!!found})`);
+    return { key: name, probability };
   });
 
   const chartData = baseData.map(item => ({
@@ -73,6 +97,8 @@ export function RiskChart({ categories, analysis, showNasaData = false }: RiskCh
     probability: item.probability,
     color: riskColors[item.key] || 'hsl(var(--muted))'
   }));
+  
+  console.log('📊 RiskChart - chartData:', chartData);
 
   // NASA verileri için grafik verileri
   const nasaChartData = analysis?.nasaData ? [

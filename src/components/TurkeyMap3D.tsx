@@ -29,8 +29,16 @@ const getCity3DPosition = (city: City): [number, number, number] => {
   
   // Gerçek harita resmine göre normalize et
   // Türkiye: 26-45 boylam, 36-42 enlem
-  const x = (lon - 26) / 19 * 4 - 2; // -2 ile +2 arası
-  const z = (lat - 36) / 6 * 3 - 1.5; // -1.5 ile +1.5 arası
+  // Harita resmi boyutlarına göre ayarla (3.5 x 2.5)
+  
+  // Daha doğru koordinat hesaplaması
+  // Boylam (x ekseni): 26-45 arası -> -1.75 ile +1.75 arası
+  const x = (lon - 26) / 19 * 3.5 - 1.75;
+  
+  // Enlem (z ekseni): 36-42 arası -> -1.25 ile +1.25 arası (ters çevir)
+  const z = -((lat - 36) / 6 * 2.5 - 1.25);
+  
+  console.log(`📍 ${city.name}: lat=${lat}, lon=${lon} -> x=${x.toFixed(2)}, z=${z.toFixed(2)}`);
   
   return [x, 0.1, z]; // Y pozisyonunu harita üstünde tut
 };
@@ -63,8 +71,8 @@ const TurkeyMap = () => {
 
   if (isLoading) {
     return (
-      <mesh position={[0, 0, 0]}>
-        <planeGeometry args={[4, 3]} />
+      <mesh position={[0, 0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[3.5, 2.5]} />
         <meshStandardMaterial 
           color="#4a7c59"
           transparent 
@@ -76,8 +84,8 @@ const TurkeyMap = () => {
   }
 
   return (
-    <mesh ref={meshRef} position={[0, 0, 0]}>
-      <planeGeometry args={[4, 3]} />
+    <mesh ref={meshRef} position={[0, 0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[3.5, 2.5]} />
       <meshStandardMaterial 
         map={texture}
         transparent 

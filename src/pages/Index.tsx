@@ -22,6 +22,9 @@ import { MultiLocationAnalysis } from '@/components/MultiLocationAnalysis';
 import { RegionComparison } from '@/components/RegionComparison';
 import TurkeyMap3D from '@/components/TurkeyMap3D';
 import WeatherMap3D from '@/components/WeatherMap3D';
+import Real3DTurkeyMap from '@/components/Real3DTurkeyMap';
+import Advanced3DTurkeyMap from '@/components/Advanced3DTurkeyMap';
+import Simple3DTurkeyMap from '@/components/Simple3DTurkeyMap';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { ProfessionalCharts } from '@/components/ProfessionalCharts';
 import { NasaApiTest } from '@/components/NasaApiTest';
@@ -78,12 +81,12 @@ const Index = () => {
   };
   const [activeTab, setActiveTab] = useState('single');
 
-  // Ortam değişkeninden OpenWeather API anahtarını al
-  const OPENWEATHER_KEY = (import.meta as any).env?.VITE_OPENWEATHER_API_KEY as string | undefined;
+  // Ortam değişkeninden NASA POWER API anahtarını al
+  const NASA_POWER_KEY = (import.meta as any).env?.VITE_NASA_POWER_API_KEY as string | undefined;
 
   // Başlangıçta canlı modda başla; anahtar varsa hafızaya koy
   useEffect(() => {
-    setApiConfig({ useLiveData: true, apiKey: OPENWEATHER_KEY || '' });
+    setApiConfig({ useLiveData: true, apiKey: NASA_POWER_KEY || '' });
   }, []);
 
   const handleAnalyze = async () => {
@@ -273,16 +276,16 @@ const Index = () => {
     const config = getApiConfig();
     const newMode = !config.useLiveData;
     // Canlı moda geçerken anahtar yoksa kullanıcıdan iste
-    let keyToUse = OPENWEATHER_KEY || config.apiKey || '';
+    let keyToUse = NASA_POWER_KEY || config.apiKey || '';
     if (newMode && !keyToUse) {
       const entered = typeof window !== 'undefined' 
-        ? window.prompt('OpenWeather API anahtarınızı girin:')
+        ? window.prompt('NASA POWER API anahtarınızı girin:')
         : '';
       keyToUse = entered?.trim() || '';
       if (!keyToUse) {
         toast({
           title: 'API anahtarı gerekli',
-          description: 'Canlı veriye geçmek için OpenWeather API anahtarı girin.',
+          description: 'Canlı veriye geçmek için NASA POWER API anahtarı girin.',
           variant: 'destructive'
         });
         return; // Anahtar yoksa demo modda kal
@@ -784,7 +787,7 @@ const Index = () => {
                           </div>
                         </div>
                         
-                        <WeatherMap3D 
+                        <Simple3DTurkeyMap 
                           analyses={regionComparisonData}
                           onCitySelect={(city) => {
                             console.log('Selected city:', city);

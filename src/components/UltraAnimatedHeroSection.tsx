@@ -445,7 +445,7 @@ const UltraAnimatedHeroSection: React.FC<UltraAnimatedHeroSectionProps> = ({
                 <div className="flex items-center justify-center mb-4">
                   <Cloud className="w-12 h-12 text-cyan-400 mr-3" />
                   <div>
-                    <h3 className="text-2xl font-bold text-white">Current Weather</h3>
+                    <h3 className="text-2xl font-bold text-white">{t('weatherDetails')}</h3>
                     <p className="text-gray-300">{selectedLocation || 'Istanbul'}</p>
                   </div>
                 </div>
@@ -454,22 +454,22 @@ const UltraAnimatedHeroSection: React.FC<UltraAnimatedHeroSectionProps> = ({
                   <div className="text-center">
                     <Thermometer className="w-8 h-8 text-red-400 mx-auto mb-2" />
                     <div className="text-2xl font-bold text-white">22°C</div>
-                    <div className="text-sm text-gray-400">Temperature</div>
+                    <div className="text-sm text-gray-400">{t('temperature')}</div>
                   </div>
                   <div className="text-center">
                     <Droplets className="w-8 h-8 text-blue-400 mx-auto mb-2" />
                     <div className="text-2xl font-bold text-white">65%</div>
-                    <div className="text-sm text-gray-400">Humidity</div>
+                    <div className="text-sm text-gray-400">{t('humidity')}</div>
                   </div>
                   <div className="text-center">
                     <Wind className="w-8 h-8 text-green-400 mx-auto mb-2" />
                     <div className="text-2xl font-bold text-white">12</div>
-                    <div className="text-sm text-gray-400">Wind km/h</div>
+                    <div className="text-sm text-gray-400">{t('wind')} {t('kmh')}</div>
                   </div>
                   <div className="text-center">
                     <Gauge className="w-8 h-8 text-purple-400 mx-auto mb-2" />
                     <div className="text-2xl font-bold text-white">1013</div>
-                    <div className="text-sm text-gray-400">Pressure</div>
+                    <div className="text-sm text-gray-400">{t('pressure')}</div>
                   </div>
                 </div>
 

@@ -7,7 +7,7 @@ import {
 } from './nasaPowerApi';
 
 const API_TIMEOUT = 8000; // 8 seconds
-const API_BASE_URL = 'https://api.openweathermap.org/data/2.5';
+const API_BASE_URL = 'https://power.larc.nasa.gov/api/v1/temporal/daily';
 
 export interface WeatherApiConfig {
   apiKey: string;
@@ -17,8 +17,8 @@ export interface WeatherApiConfig {
 
 let apiConfig: WeatherApiConfig = {
   apiKey: '',
-  useLiveData: false,
-  useNasaPower: true // %100 NASA POWER API kullan
+  useLiveData: true, // Önce canlı veri dene
+  useNasaPower: false // NASA'yı fallback olarak kullan
 };
 
 export function setApiConfig(config: Partial<WeatherApiConfig>) {
@@ -106,7 +106,27 @@ function parseLocation(location: string): { lat: number; lon: number } | null {
     'Osmaniye': { lat: 37.0742, lon: 36.2478 },
     'Kahramanmaraş': { lat: 37.5858, lon: 36.9371 },
     'Isparta': { lat: 37.7648, lon: 30.5566 },
-    'Burdur': { lat: 37.7206, lon: 30.2906 }
+    'Burdur': { lat: 37.7206, lon: 30.2906 },
+    // Doğu Anadolu Bölgesi
+    'Erzurum': { lat: 39.9334, lon: 41.2767 },
+    'Erzincan': { lat: 39.7500, lon: 39.5000 },
+    'Kars': { lat: 40.6013, lon: 43.0975 },
+    'Ağrı': { lat: 39.7191, lon: 43.0503 },
+    'Van': { lat: 38.4891, lon: 43.4089 },
+    'Muş': { lat: 38.9462, lon: 41.7539 },
+    'Bitlis': { lat: 38.4000, lon: 42.1167 },
+    'Hakkari': { lat: 37.5833, lon: 43.7333 },
+    'Tunceli': { lat: 39.1000, lon: 39.5500 },
+    'Bingöl': { lat: 38.8833, lon: 40.5000 },
+    'Elazığ': { lat: 38.6667, lon: 39.2167 },
+    'Malatya': { lat: 38.3552, lon: 38.3095 },
+    'Diyarbakır': { lat: 37.9144, lon: 40.2306 },
+    'Mardin': { lat: 37.3212, lon: 40.7245 },
+    'Batman': { lat: 37.8812, lon: 41.1351 },
+    'Siirt': { lat: 37.9333, lon: 41.9500 },
+    'Şırnak': { lat: 37.5167, lon: 42.4500 },
+    'Iğdır': { lat: 39.9167, lon: 44.0000 },
+    'Ardahan': { lat: 41.1167, lon: 42.7000 }
   };
   
   // Şehir ismini temizle ve ara
@@ -339,37 +359,57 @@ export async function fetchWeatherData(options: FetchWeatherOptions): Promise<{
   confidence: number;
   nasaData?: any;
 }> {
-  console.log('🚀 %100 NASA POWER API kullanılıyor...', {
+  console.log('🚀 Hava durumu verisi çekiliyor...', {
     location: options.location,
     date: options.date,
-    time: options.time
+    time: options.time,
+    config: apiConfig
   });
 
-  // Sadece NASA POWER API kullan
-  try {
-    const result = await fetchWeatherDataWithNasa(options);
-    console.log('✅ NASA POWER API başarılı:', result.source);
-    return result;
-  } catch (error) {
-    console.error('❌ NASA POWER API başarısız:', error);
-    console.warn('NASA POWER API başarısız, fallback kullanılıyor:', error);
-    
-    // Fallback veri (sadece NASA başarısız olursa)
-    const fallback = getFallbackData(options.location, options.date);
-    if (!fallback) {
-      throw new Error('NASA API başarısız ve fallback veri bulunamadı');
+  // 1. Önce canlı veri dene (eğer API anahtarı varsa)
+  if (apiConfig.useLiveData && apiConfig.apiKey) {
+    try {
+      console.log('🚀 NASA POWER API canlı veri deneniyor...');
+      const liveResult = await fetchNasaPowerDataDirect(options);
+      console.log('✅ NASA POWER API canlı veri başarılı');
+      return {
+        data: liveResult.data,
+        source: 'live',
+        confidence: liveResult.confidence
+      };
+    } catch (error) {
+      console.warn('⚠️ NASA POWER API canlı veri başarısız, NASA fallback deneniyor:', error);
     }
-    
-    return {
-      data: fallback,
-      source: 'fallback',
-      confidence: 0.3 // Düşük güvenilirlik çünkü fallback
-    };
   }
+
+  // 2. NASA POWER API dene
+  if (apiConfig.useNasaPower) {
+    try {
+      console.log('🚀 NASA POWER API deneniyor...');
+      const nasaResult = await fetchWeatherDataWithNasa(options);
+      console.log('✅ NASA POWER API başarılı:', nasaResult.source);
+      return nasaResult;
+    } catch (error) {
+      console.warn('⚠️ NASA POWER API başarısız, fallback kullanılıyor:', error);
+    }
+  }
+
+  // 3. Fallback veri kullan
+  console.log('📊 Fallback veri kullanılıyor...');
+  const fallback = getFallbackData(options.location, options.date);
+  if (!fallback) {
+    throw new Error('Tüm veri kaynakları başarısız ve fallback veri bulunamadı');
+  }
+  
+  return {
+    data: fallback,
+    source: 'fallback',
+    confidence: 0.5
+  };
 }
 
-// OpenWeatherMap API fonksiyonunu ayrı fonksiyon olarak çıkar
-async function fetchOpenWeatherData(options: FetchWeatherOptions): Promise<{
+// NASA POWER API fonksiyonunu ayrı fonksiyon olarak çıkar
+async function fetchNasaPowerDataDirect(options: FetchWeatherOptions): Promise<{
   data: WeatherData;
   confidence: number;
 }> {
@@ -379,8 +419,8 @@ async function fetchOpenWeatherData(options: FetchWeatherOptions): Promise<{
   const coords = parseLocation(options.location);
   
   const url = coords
-    ? `${API_BASE_URL}/weather?lat=${coords.lat}&lon=${coords.lon}&appid=${apiConfig.apiKey}&units=metric`
-    : `${API_BASE_URL}/weather?q=${encodeURIComponent(options.location)}&appid=${apiConfig.apiKey}&units=metric`;
+    ? `${API_BASE_URL}?parameters=T2M,T2M_MAX,T2M_MIN,RH2M,WS2M,PRECTOTCORR&community=RE&longitude=${coords.lon}&latitude=${coords.lat}&start=${options.date}&end=${options.date}&format=JSON`
+    : `${API_BASE_URL}?parameters=T2M,T2M_MAX,T2M_MIN,RH2M,WS2M,PRECTOTCORR&community=RE&longitude=32.8597&latitude=39.9334&start=${options.date}&end=${options.date}&format=JSON`;
 
   const response = await fetch(url, {
     signal: controller.signal
@@ -394,18 +434,33 @@ async function fetchOpenWeatherData(options: FetchWeatherOptions): Promise<{
 
   const data = await response.json();
   
+  // NASA POWER API verilerini işle
+  const properties = data.properties || {};
+  const parameter = properties.parameter || {};
+  const tempData = parameter.T2M || {};
+  const humidityData = parameter.RH2M || {};
+  const windData = parameter.WS2M || {};
+  const precipData = parameter.PRECTOTCORR || {};
+  
+  // İlk günün verilerini al
+  const firstDate = Object.keys(tempData)[0];
+  const temperature = tempData[firstDate] || 20;
+  const humidity = humidityData[firstDate] || 50;
+  const windSpeed = windData[firstDate] || 0;
+  const precipitation = precipData[firstDate] || 0;
+  
   const weatherData: WeatherData = {
-    location: data.name || options.location,
-    lat: data.coord.lat,
-    lon: data.coord.lon,
+    location: options.location,
+    lat: coords?.lat || 39.9334,
+    lon: coords?.lon || 32.8597,
     date: options.date,
     time: options.time,
-    temperature: Math.round(data.main.temp),
-    feelsLike: Math.round(data.main.feels_like),
-    windSpeed: Math.round(data.wind.speed * 3.6),
-    rainfall: data.rain?.['1h'] || 0,
-    humidity: data.main.humidity,
-    description: data.weather[0]?.description || 'No description'
+    temperature: Math.round(temperature),
+    feelsLike: Math.round(temperature),
+    windSpeed: Math.round(windSpeed * 3.6), // m/s to km/h
+    rainfall: precipitation,
+    humidity: Math.round(humidity),
+    description: generateWeatherDescription({ temperature, humidity, windSpeed, precipitation })
   };
 
   return {

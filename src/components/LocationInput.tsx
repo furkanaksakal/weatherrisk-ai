@@ -1,4 +1,4 @@
-import { MapPin, Search, Globe, Navigation } from 'lucide-react';
+import { MapPin, Search, Globe, Navigation, Loader2 } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -7,9 +7,10 @@ import { getAllCities } from '@/data/turkeyRegions';
 interface LocationInputProps {
   value: string;
   onChange: (value: string) => void;
+  isLoading?: boolean;
 }
 
-export function LocationInput({ value, onChange }: LocationInputProps) {
+export function LocationInput({ value, onChange, isLoading = false }: LocationInputProps) {
   const { t } = useLanguage();
   
   // Sadece Türkiye şehirlerini al
@@ -21,8 +22,9 @@ export function LocationInput({ value, onChange }: LocationInputProps) {
         <div className="p-2 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl shadow-lg">
           <MapPin className="h-5 w-5 text-white" />
         </div>
-        <Label htmlFor="location" className="text-lg font-bold text-gray-800">
+        <Label htmlFor="location" className="text-lg font-bold text-gray-800 flex items-center gap-2">
           {t('location')}
+          {isLoading && <Loader2 className="w-4 h-4 animate-spin text-blue-500" />}
         </Label>
         <div className="flex items-center gap-1 ml-auto">
           <Globe className="h-4 w-4 text-blue-500" />
@@ -32,10 +34,14 @@ export function LocationInput({ value, onChange }: LocationInputProps) {
       
       <div className="relative group">
         <div className="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-cyan-600/20 rounded-2xl blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-        <Select value={value} onValueChange={onChange}>
+        <Select value={value} onValueChange={onChange} disabled={isLoading}>
           <SelectTrigger className="relative w-full text-base sm:text-lg py-4 px-6 bg-white/80 backdrop-blur-sm border-2 border-blue-200 hover:border-blue-400 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 group-hover:scale-105">
             <div className="flex items-center gap-3">
-              <Search className="h-5 w-5 text-blue-500" />
+              {isLoading ? (
+                <Loader2 className="h-5 w-5 text-blue-500 animate-spin" />
+              ) : (
+                <Search className="h-5 w-5 text-blue-500" />
+              )}
               <SelectValue placeholder={t('locationPlaceholder')} />
             </div>
           </SelectTrigger>

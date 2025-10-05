@@ -30,11 +30,11 @@ export function Header({ isDemoMode }: HeaderProps) {
                 <a 
                   href="/" 
                   className="block cursor-pointer"
-                  title="Anasayfaya Git"
+                  title={t('home')}
                 >
                   <img 
                     src="/logo.png" 
-                    alt="WeatherRisk Logo" 
+                    alt={t('appName')} 
                     className="h-16 w-16 sm:h-20 sm:w-20 animate-pulse object-cover rounded-2xl hover:opacity-90 transition-opacity duration-300"
                   />
                 </a>
@@ -55,9 +55,9 @@ export function Header({ isDemoMode }: HeaderProps) {
               </p>
               <div className="flex items-center gap-2 text-xs text-gray-500">
                 <Shield className="h-3 w-3 text-green-500" />
-                <span>NASA POWER API</span>
+                <span>{t('nasaData')}</span>
                 <BarChart3 className="h-3 w-3 text-blue-500" />
-                <span>Real-time Analytics</span>
+                <span>{t('liveData')}</span>
               </div>
             </div>
           </div>
@@ -80,7 +80,7 @@ export function Header({ isDemoMode }: HeaderProps) {
                   <span className="hidden sm:inline text-lg">
                     {availableLanguages.find(l => l.code === language)?.flag}
                   </span>
-                  <span className="text-sm font-bold">Language</span>
+                  <span className="text-sm font-bold">{t('language')}</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-72 bg-white/95 backdrop-blur-xl border-0 shadow-2xl rounded-2xl max-h-[400px] overflow-y-auto">

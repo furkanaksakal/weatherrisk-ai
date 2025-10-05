@@ -85,115 +85,63 @@ export function calculateRisks(
   // VERY HOT calculation
   const hotScore = calculateHotRisk(weatherData);
   console.log('🔥 Hot risk skoru:', hotScore);
-  if (hotScore > 0) {
-    categories.push({
-      name: 'veryHot',
-      probability: Math.round(hotScore * 100),
-      reason: `Hissedilen sıcaklık ${weatherData.feelsLike}°C, gerçek sıcaklık ${weatherData.temperature}°C`
-    });
-  }
+  categories.push({
+    name: 'veryHot',
+    probability: Math.round(hotScore * 100),
+    reason: `Hissedilen sıcaklık ${weatherData.feelsLike}°C, gerçek sıcaklık ${weatherData.temperature}°C`
+  });
 
   // VERY COLD calculation
   const coldScore = calculateColdRisk(weatherData);
   console.log('❄️ Cold risk skoru:', coldScore);
-  if (coldScore > 0) {
-    categories.push({
-      name: 'veryCold',
-      probability: Math.round(coldScore * 100),
-      reason: `Hissedilen sıcaklık ${weatherData.feelsLike}°C, rüzgar ${weatherData.windSpeed} km/h`
-    });
-  }
+  categories.push({
+    name: 'veryCold',
+    probability: Math.round(coldScore * 100),
+    reason: `Hissedilen sıcaklık ${weatherData.feelsLike}°C, rüzgar ${weatherData.windSpeed} km/h`
+  });
 
   // VERY WINDY calculation
   const windyScore = calculateWindyRisk(weatherData);
   console.log('💨 Windy risk skoru:', windyScore);
-  if (windyScore > 0) {
-    categories.push({
-      name: 'veryWindy',
-      probability: Math.round(windyScore * 100),
-      reason: `Rüzgar hızı ${weatherData.windSpeed} km/h`
-    });
-  }
+  categories.push({
+    name: 'veryWindy',
+    probability: Math.round(windyScore * 100),
+    reason: `Rüzgar hızı ${weatherData.windSpeed} km/h`
+  });
 
   // VERY WET calculation
   const wetScore = calculateWetRisk(weatherData);
   console.log('💧 Wet risk skoru:', wetScore);
-  if (wetScore > 0) {
-    categories.push({
-      name: 'veryWet',
-      probability: Math.round(wetScore * 100),
-      reason: `Yağış miktarı ${weatherData.rainfall} mm, nem %${weatherData.humidity}`
-    });
-  }
+  categories.push({
+    name: 'veryWet',
+    probability: Math.round(wetScore * 100),
+    reason: `Yağış miktarı ${weatherData.rainfall} mm, nem %${weatherData.humidity}`
+  });
 
   // VERY UNCOMFORTABLE calculation
   const uncomfortableScore = calculateUncomfortableRisk(weatherData);
   console.log('😰 Uncomfortable risk skoru:', uncomfortableScore);
-  if (uncomfortableScore > 0) {
-    categories.push({
-      name: 'veryUncomfortable',
-      probability: Math.round(uncomfortableScore * 100),
-      reason: `Nem %${weatherData.humidity}, sıcaklık ${weatherData.temperature}°C, rüzgar ${weatherData.windSpeed} km/h`
-    });
-  }
+  categories.push({
+    name: 'veryUncomfortable',
+    probability: Math.round(uncomfortableScore * 100),
+    reason: `Nem %${weatherData.humidity}, sıcaklık ${weatherData.temperature}°C, rüzgar ${weatherData.windSpeed} km/h`
+  });
 
-  // If no specific risks, add a general comfort level based on actual data
-  if (categories.length === 0) {
-    console.log('⚠️ Hiçbir risk kategorisi bulunamadı, veri analizi yapılıyor...');
-    
-    // Gerçek verilere dayalı genel konfor değerlendirmesi
-    let comfortScore = 0;
-    
-    // Sıcaklık bazlı konfor (15-25°C ideal)
-    if (weatherData.temperature >= 15 && weatherData.temperature <= 25) {
-      comfortScore += 20;
-    } else if (weatherData.temperature >= 10 && weatherData.temperature <= 30) {
-      comfortScore += 10;
-    }
-    
-    // Nem bazlı konfor (40-70% ideal)
-    if (weatherData.humidity >= 40 && weatherData.humidity <= 70) {
-      comfortScore += 15;
-    } else if (weatherData.humidity >= 30 && weatherData.humidity <= 80) {
-      comfortScore += 8;
-    }
-    
-    // Rüzgar bazlı konfor (5-15 km/h ideal)
-    if (weatherData.windSpeed >= 5 && weatherData.windSpeed <= 15) {
-      comfortScore += 10;
-    } else if (weatherData.windSpeed >= 0 && weatherData.windSpeed <= 25) {
-      comfortScore += 5;
-    }
-    
-    // Yağış bazlı konfor (0-2 mm ideal)
-    if (weatherData.rainfall >= 0 && weatherData.rainfall <= 2) {
-      comfortScore += 15;
-    } else if (weatherData.rainfall >= 0 && weatherData.rainfall <= 5) {
-      comfortScore += 8;
-    }
-    
-    // Konfor skorunu risk yüzdesine çevir (yüksek skor = düşük risk)
-    const riskPercentage = Math.max(0, Math.min(100, 100 - comfortScore));
-    
-    if (riskPercentage > 0) {
-      categories.push({
-        name: 'veryUncomfortable',
-        probability: Math.round(riskPercentage),
-        reason: `Genel konfor değerlendirmesi (sıcaklık: ${weatherData.temperature}°C, nem: ${weatherData.humidity}%, rüzgar: ${weatherData.windSpeed} km/h)`
-      });
-    }
-  }
+  // Artık her zaman 5 kategori var
 
   console.log('📊 Risk kategorileri:', categories);
 
   // Generate explanation
   const explanation = generateExplanation(weatherData, categories);
 
-  return {
+  const result = {
     categories,
     weatherData,
     explanation
   };
+  
+  console.log('✅ Risk analizi sonucu:', result);
+  return result;
 }
 
 function calculateHotRisk(data: WeatherData): number {
@@ -207,14 +155,14 @@ function calculateHotRisk(data: WeatherData): number {
   // Daha gerçekçi sıcaklık riski hesaplama
   let hotScore = 0;
   
-  // Sıcaklık bazlı risk (25°C üzeri - daha düşük eşik)
-  if (data.temperature >= 25) {
-    hotScore = Math.min((data.temperature - 25) / 15, 1);
+  // Sıcaklık bazlı risk (20°C üzeri - daha düşük eşik)
+  if (data.temperature >= 20) {
+    hotScore = Math.min((data.temperature - 20) / 25, 1);
   }
   
-  // Hissedilen sıcaklık bazlı risk (30°C üzeri - daha düşük eşik)
-  if (data.feelsLike >= 30) {
-    hotScore = Math.max(hotScore, Math.min((data.feelsLike - 30) / 20, 1));
+  // Hissedilen sıcaklık bazlı risk (25°C üzeri - daha düşük eşik)
+  if (data.feelsLike >= 25) {
+    hotScore = Math.max(hotScore, Math.min((data.feelsLike - 25) / 25, 1));
   }
   
   // Nem ile kombinasyon (yüksek nem + sıcaklık = daha yüksek risk)
@@ -268,13 +216,13 @@ function calculateWindyRisk(data: WeatherData): number {
   // Daha gerçekçi rüzgar riski hesaplama
   let windyScore = 0;
   
-  // Rüzgar hızı bazlı risk (15 km/h üzeri - daha düşük eşik)
-  if (data.windSpeed >= 15) {
-    windyScore = Math.min((data.windSpeed - 15) / 30, 1);
+  // Rüzgar hızı bazlı risk (10 km/h üzeri - daha düşük eşik)
+  if (data.windSpeed >= 10) {
+    windyScore = Math.min((data.windSpeed - 10) / 40, 1);
   }
   
-  // Güçlü rüzgar (30 km/h üzeri - daha düşük eşik)
-  if (data.windSpeed >= 30) {
+  // Güçlü rüzgar (25 km/h üzeri - daha düşük eşik)
+  if (data.windSpeed >= 25) {
     windyScore = 1; // %100 risk
   }
   
@@ -298,18 +246,18 @@ function calculateWetRisk(data: WeatherData): number {
   // Daha gerçekçi yağış riski hesaplama
   let wetScore = 0;
   
-  // Yağış bazlı risk (2 mm üzeri - daha düşük eşik)
-  if (data.rainfall >= 2) {
-    wetScore = Math.min(data.rainfall / 20, 1);
+  // Yağış bazlı risk (1 mm üzeri - daha düşük eşik)
+  if (data.rainfall >= 1) {
+    wetScore = Math.min(data.rainfall / 15, 1);
   }
   
-  // Nem bazlı risk (80% üzeri - daha düşük eşik)
-  if (data.humidity >= 80) {
-    wetScore = Math.max(wetScore, (data.humidity - 80) / 20);
+  // Nem bazlı risk (70% üzeri - daha düşük eşik)
+  if (data.humidity >= 70) {
+    wetScore = Math.max(wetScore, (data.humidity - 70) / 30);
   }
   
-  // Yoğun yağış (15 mm üzeri - daha düşük eşik)
-  if (data.rainfall >= 15) {
+  // Yoğun yağış (10 mm üzeri - daha düşük eşik)
+  if (data.rainfall >= 10) {
     wetScore = 1; // %100 risk
   }
   
@@ -333,25 +281,25 @@ function calculateUncomfortableRisk(data: WeatherData): number {
 
   let discomfortScore = 0;
 
-  // Sıcaklık bazlı rahatsızlık (15-25°C ideal)
-  if (data.temperature < 15) {
-    discomfortScore += (15 - data.temperature) / 20; // Soğuk rahatsızlığı
-  } else if (data.temperature > 25) {
-    discomfortScore += (data.temperature - 25) / 15; // Sıcak rahatsızlığı
+  // Sıcaklık bazlı rahatsızlık (18-28°C ideal)
+  if (data.temperature < 18) {
+    discomfortScore += (18 - data.temperature) / 30; // Soğuk rahatsızlığı
+  } else if (data.temperature > 28) {
+    discomfortScore += (data.temperature - 28) / 20; // Sıcak rahatsızlığı
   }
 
-  // Nem bazlı rahatsızlık (40-70% ideal)
-  if (data.humidity < 40) {
-    discomfortScore += (40 - data.humidity) / 100; // Kuru hava rahatsızlığı
-  } else if (data.humidity > 70) {
-    discomfortScore += (data.humidity - 70) / 50; // Nemli hava rahatsızlığı
+  // Nem bazlı rahatsızlık (30-80% ideal)
+  if (data.humidity < 30) {
+    discomfortScore += (30 - data.humidity) / 100; // Kuru hava rahatsızlığı
+  } else if (data.humidity > 80) {
+    discomfortScore += (data.humidity - 80) / 50; // Nemli hava rahatsızlığı
   }
 
-  // Rüzgar bazlı rahatsızlık (5-15 km/h ideal)
-  if (data.windSpeed < 5) {
-    discomfortScore += (5 - data.windSpeed) / 20; // Durgun hava rahatsızlığı
-  } else if (data.windSpeed > 15) {
-    discomfortScore += (data.windSpeed - 15) / 30; // Güçlü rüzgar rahatsızlığı
+  // Rüzgar bazlı rahatsızlık (3-20 km/h ideal)
+  if (data.windSpeed < 3) {
+    discomfortScore += (3 - data.windSpeed) / 30; // Durgun hava rahatsızlığı
+  } else if (data.windSpeed > 20) {
+    discomfortScore += (data.windSpeed - 20) / 40; // Güçlü rüzgar rahatsızlığı
   }
 
   // Yağış bazlı rahatsızlık

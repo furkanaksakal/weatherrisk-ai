@@ -6,7 +6,12 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { LanguageProvider } from "@/hooks/useLanguage";
 import { useSmoothScroll } from "@/hooks/useSmoothScroll";
 import Index from "./pages/Index";
+import UltraIndex from "./pages/UltraIndex";
 import TestIndex from "./pages/TestIndex";
+import TestPage from "./pages/TestPage";
+import SimpleUltraIndex from "./pages/SimpleUltraIndex";
+import DebugPage from "./pages/DebugPage";
+import SimpleTest from "./pages/SimpleTest";
 import NotFound from "./pages/NotFound";
 import { useEffect } from "react";
 
@@ -46,8 +51,13 @@ const App = () => {
             <Sonner />
             <BrowserRouter>
               <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/test" element={<TestIndex />} />
+                <Route path="/" element={<SimpleUltraIndex />} />
+                <Route path="/debug" element={<DebugPage />} />
+                <Route path="/simple-test" element={<SimpleTest />} />
+                <Route path="/test" element={<TestPage />} />
+                <Route path="/ultra" element={<UltraIndex />} />
+                <Route path="/old" element={<Index />} />
+                <Route path="/test-old" element={<TestIndex />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>

@@ -27,13 +27,32 @@ const seasonRanges = {
   autumn: { temp: [10, 20], wind: [5, 35], humidity: [45, 85], rain: [0, 7] },
 } as const;
 
-function generateOne(season: Season, base: Partial<WeatherData> & { location: string; date: string; time?: string }): WeatherData {
+function generateOne(season: Season, base: Partial<WeatherData> & { location: string; date: string; time?: string }, baseWeather?: WeatherData): WeatherData {
   const ranges = seasonRanges[season];
-  const temperature = Math.round(rand(ranges.temp[0], ranges.temp[1]));
-  const windSpeed = Math.round(rand(ranges.wind[0], ranges.wind[1]));
-  const humidity = Math.round(rand(ranges.humidity[0], ranges.humidity[1]));
-  const rainfall = Math.random() < 0.35 ? Math.round(rand(ranges.rain[0], ranges.rain[1])) : 0;
-  const feelsLike = Math.round(temperature + rand(-2, 3));
+  
+  // Base weather varsa onu kullan, yoksa mevsimsel aralıkları kullan
+  let temperature, windSpeed, humidity, rainfall, feelsLike;
+  
+  if (baseWeather) {
+    // Gerçek veriyi base alarak varyasyon ekle
+    const tempVariation = rand(-3, 3);
+    const windVariation = rand(-5, 5);
+    const humidityVariation = rand(-10, 10);
+    const rainVariation = rand(-1, 1);
+    
+    temperature = Math.round(clamp(baseWeather.temperature + tempVariation, ranges.temp[0], ranges.temp[1]));
+    windSpeed = Math.round(clamp(baseWeather.windSpeed + windVariation, ranges.wind[0], ranges.wind[1]));
+    humidity = Math.round(clamp(baseWeather.humidity + humidityVariation, ranges.humidity[0], ranges.humidity[1]));
+    rainfall = Math.max(0, Math.round(baseWeather.rainfall + rainVariation));
+    feelsLike = Math.round(temperature + rand(-2, 3));
+  } else {
+    // Normal sentetik veri üretimi
+    temperature = Math.round(rand(ranges.temp[0], ranges.temp[1]));
+    windSpeed = Math.round(rand(ranges.wind[0], ranges.wind[1]));
+    humidity = Math.round(rand(ranges.humidity[0], ranges.humidity[1]));
+    rainfall = Math.random() < 0.35 ? Math.round(rand(ranges.rain[0], ranges.rain[1])) : 0;
+    feelsLike = Math.round(temperature + rand(-2, 3));
+  }
 
   return {
     location: base.location,
@@ -46,7 +65,7 @@ function generateOne(season: Season, base: Partial<WeatherData> & { location: st
     windSpeed,
     rainfall,
     humidity,
-    description: 'Synthetic seasonal sample'
+    description: baseWeather ? 'Real-based synthetic' : 'Synthetic seasonal sample'
   };
 }
 
@@ -59,8 +78,9 @@ export function generateSyntheticSeries(params: {
   start: Date;
   granularity: SeriesGranularity;
   points?: number;
+  baseWeather?: WeatherData;
 }): WeatherData[] {
-  const { location, start, granularity } = params;
+  const { location, start, granularity, baseWeather } = params;
   const season = inferSeason(start);
 
   // Başlangıç tarihlerini normalize et
@@ -84,7 +104,7 @@ export function generateSyntheticSeries(params: {
     const timeStr = granularity === 'hourly' ? `${String(d.getHours()).padStart(2, '0')}:00` : undefined;
 
     // İlk nokta mevsime uygun rasgele, sonrakiler önceki güne/saya göre yumuşak geçiş (AR(1))
-    let base = prev ?? generateOne(season, { location, date: dateStr, time: timeStr });
+    let base = prev ?? generateOne(season, { location, date: dateStr, time: timeStr }, baseWeather);
     if (prev) {
       const ranges = seasonRanges[season];
       const approach = (val: number, targetMin: number, targetMax: number, drift: number) => {
@@ -120,6 +140,36 @@ export function generateSyntheticSeries(params: {
   }
 
   return data;
+}
+
+// UltraIndex için basit synthetic data generator
+export function generateSyntheticWeatherData(location: string, date: Date): WeatherData {
+  const season = inferSeason(date);
+  const ranges = seasonRanges[season];
+  
+  const temperature = rand(ranges.temp[0], ranges.temp[1]);
+  const feelsLike = temperature + rand(-3, 3);
+  const humidity = rand(ranges.humidity[0], ranges.humidity[1]);
+  const windSpeed = rand(ranges.wind[0], ranges.wind[1]);
+  const rainfall = rand(ranges.rain[0], ranges.rain[1]);
+  
+  // Türkiye koordinatları (basit)
+  const lat = rand(36, 42);
+  const lon = rand(26, 45);
+  
+  return {
+    location,
+    lat,
+    lon,
+    date: date.toISOString().split('T')[0],
+    time: '12:00',
+    temperature: Math.round(temperature * 10) / 10,
+    feelsLike: Math.round(feelsLike * 10) / 10,
+    humidity: Math.round(humidity),
+    windSpeed: Math.round(windSpeed),
+    rainfall: Math.round(rainfall * 10) / 10,
+    description: season === 'winter' ? 'Karlı' : season === 'summer' ? 'Güneşli' : 'Parçalı Bulutlu'
+  };
 }
 
 
